@@ -1,0 +1,2 @@
+date;club;opponent;result;goals_for;goals_against;opponent_level;tournament;is_home;events;big_chances_missed;notes
+2026-12-01;Манчестер Юнайтед;Брайтон;L;0;2;weaker;Национальный чемпионат;1;red_card;1;Пример строки — удалить перед импортом
