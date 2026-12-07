@@ -175,8 +175,9 @@ def logout(request: Request):
     return response
 
 def public_match(m, criteria=None):
-    keys=('id','date','club','opponent','goals_for','goals_against','tournament','total_points','result','is_home','opponent_level','base_points','multiplier','source','big_chances_missed')
+    keys=('id','date','club','opponent','goals_for','goals_against','tournament','total_points','result','is_home','opponent_level','base_points','multiplier','source','big_chances_missed','notes')
     out={k:m.get(k) for k in keys}
+    out['notes']=m.get('notes') or ''
     # Keep every numeric statistic stored for the match. The public UI selects
     # the fields it understands, while retaining aliases prevents data loss.
     stats=m.get('stats') or {}
@@ -303,6 +304,16 @@ def add_match(m:MatchIn):
           (m.date,m.club_id,m.opponent,m.result,m.goals_for,m.goals_against,m.opponent_level,m.tournament,int(m.is_home),json.dumps(m.events),m.big_chances_missed,base,mult,total,m.notes))
         snapshot(c,cur.lastrowid,m,criteria)
     return {'id':cur.lastrowid,'base_points':base,'multiplier':mult,'total_points':total}
+
+class MatchNotesIn(BaseModel):
+    notes: str = Field(max_length=20000)
+
+@app.put('/api/matches/{match_id}/notes')
+def update_match_notes(match_id: int, payload: MatchNotesIn):
+    with conn() as c:
+        cur=c.execute('UPDATE matches SET notes=? WHERE id=?',(payload.notes,match_id))
+        if not cur.rowcount: raise HTTPException(404,'Матч не найден')
+    return {'ok':True}
 
 @app.post('/api/adjustments')
 def add_adjustment(x:AdjustmentIn):
